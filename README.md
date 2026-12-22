@@ -48,13 +48,13 @@ The current implementation supports the following sequence-labelling schemes:
 * `gappy-1_Deep-BGT`
 * `gappy-crossy_Deep-BGT`
 
-The labelling scheme can be independently selected for the training, development and test sets in `do_experiment_lan.sh`.
+The labelling scheme can be independently selected for the training, development and test sets in `do_experiment_lan.sh`. The `IOB_Deep-BGT`, `gappy-1_Deep-BGT` and `gappy-crossy_Deep-BGT` schemes reuse the original Deep-BGT code without modifications. This code does not handle MWE categories containing more than one dot (e.g. `NV.LVC.full` in PARSEME 2.0) or MWE indices above 9. The default `IOB` scheme is not affected.
 
 ## G-VAMP strategy for shared tokens
 
 G-VAMP uses the `SPLIT&MERGE_OVL` strategy implemented in the preprocessing code.
 
-This strategy analyses the overlapping structure of VMWEs in the training corpus and generates the training variants required to represent expressions that share tokens. Each variant is subsequently used to train an independent sequence-labelling model. The predictions produced by these models are finally merged to reconstruct the VMWEs, including those involving shared tokens.
+This strategy analyses the overlapping structure of VMWEs in the training corpus and generates the training variants required to represent expressions that share tokens. Each variant is subsequently used to train an independent sequence-labelling model. The predictions produced by these models are finally merged to reconstruct the VMWEs, including those involving shared tokens. `SPLIT&MERGE_OVL` is the recommended strategy and the one used in all reported experiments. The alternative `SPLIT&MERGE_LAB` strategy, which generates one training variant per MWE category, is kept for reference but generally yields lower results.
 
 ## Repository structure
 
@@ -150,7 +150,7 @@ corpus/
 
 If `test.blind.cupt` is not available, the post-processing code automatically generates it from `test.cupt`.
 
-The experiments reported in the G-VAMP paper were conducted on the **PARSEME 1.3** corpora.
+The experiments reported in the G-VAMP paper were conducted on the **PARSEME 1.3** corpora. G-VAMP also supports the **PARSEME 2.0** corpora, which cover all syntactic MWE categories (verbal, nominal, adjectival, adverbial and functional). Version G-VAMP_v1.1.0 was used for the PARSEME 2.0 shared task (subtask 1).
 
 ## Hugging Face Transformers
 
@@ -349,6 +349,15 @@ Evaluation is performed using the official PARSEME evaluation scripts. The syste
 
 The evaluation reports MWE-based precision, recall and F1 scores.
 
+## Versions
+
+* **G-VAMP_v1.0.0**: version used in the experiments reported in the G-VAMP paper (PARSEME 1.3).
+* **G-VAMP_v1.1.0**: adds support for PARSEME 2.0. Results on PARSEME 1.3 are unchanged.
+  * MWE categories are kept with their original capitalisation (e.g. `AdvID`, `ConjID`, `NV.LVC.full`).
+  * MWE annotations predicted on multiword-token ranges (e.g. `3-4`) and empty nodes (e.g. `5.1`), which the CUPT format does not allow, are removed. MWEs left with fewer than two tokens are discarded and the remaining MWEs are renumbered.
+  * Fixed an execution error in `postprocess.py`.
+  * Fixed label matching in the `SPLIT&MERGE_LAB` strategy.
+
 ## Citation
 
 G-VAMP is described in the following paper:
@@ -378,8 +387,6 @@ author = {Santiago {Fernández Lanza} and Víctor Manuel {Darriba Bilbao} and Da
 keywords = {Multiword expressions, Verbal multiword expressions, Token sharing, Corpus variant generation, Sequence labelling, Transformer-based models, Multilingual}
 }
 ```
-
-The bibliographic information will be updated with the DOI and final publication details once they become available.
 
 ## License
 
