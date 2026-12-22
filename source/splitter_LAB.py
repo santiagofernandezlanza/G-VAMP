@@ -138,8 +138,9 @@ def avoid_shared(corpus, label):
         for mwe in mwes:
             # Recorremos los tokens de cada MWE
             for token in mwe:
-                # si la etiqueta que hemos pasado por parámetro está en el token
-                if label in token:
+                # Si el token es el primero de la MWE (<índice>:<etiqueta>) y su
+                # etiqueta coincide exactamente con la que se pasa por parámetro
+                if ":" in token and token.split(":", 1)[1] == label:
                     # Ponemos la bandera a True
                     flag = True
             # Si la bandera está a True
