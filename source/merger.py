@@ -51,8 +51,9 @@ def mergePredictionsInFolder(predictions_folder):
         # Recorremos todas las predicciones
         for l2 in predictions:
             # Convertirmos cada línea de una predicción en una lista
-            # Cada línea se convierte a mayúsculas también
-            sentence = l2[id].upper().split(" ")
+            # Se pasa a mayúsculas sólo la letra IOB, la categoría se 
+            # conserva tal cual (AdvID, ConjID, ...)
+            sentence = [upperIOB(t) for t in l2[id].split(" ")]
             # Limpiamos la línea
             sentence = clean(sentence)
             # Añadimos a to_merge la línea limpia
@@ -381,7 +382,7 @@ def toCupt(sentence):
                     # Hacemos el split de la parte de la etiqueta ETIQUETA_num
                     sp = iob_label[1].split("_")
                     # Convertimos a formato CUPT = CONTADOR:ETIQUETA;
-                    aux = aux + str(counter) + ":" + label_end_to_lower(sp[0]) + ";"
+                    aux = aux + str(counter) + ":" + sp[0] + ";"
                     # Actualizamos el diccionario con la etiqueta y el contador
                     dictionary.update({iob_label[1]:counter})
                     # Añadimos 1 al contador
@@ -498,11 +499,9 @@ def getILabels(token, next_tokens):
             return result
     return result
 
-def label_end_to_lower(label):
-    s_label = label.split(".")
-    if len(s_label) > 1:
-        label = s_label[0] + "." + s_label[1].lower()
-    return label
+def upperIOB(token):
+    iob, sep, label = token.partition("-")
+    return iob.upper() + sep + label
 
 """ 
 Obsoleto: Da peores resultados para el español

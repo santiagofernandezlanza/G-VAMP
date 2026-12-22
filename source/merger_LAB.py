@@ -53,9 +53,9 @@ def mergePredictionsInFolder(predictions_folder):
         to_merge = []
         # Recorremos todas las predicciones
         for l2 in predictions:
-            # Convertirmos cada línea de una predicción en una lista.
-            # Cada línea se convierte a mayúsculas también
-            sentence = l2[id].upper().split(" ")
+            # Convertimos cada línea de una predicción en una lista.
+            # Se pasa a mayúsculas sólo la letra IOB; la categoría se conserva
+            sentence = [merger.upperIOB(t) for t in l2[id].split(" ")]
             # Limpiamos la línea
             sentence = merger.clean(sentence)
             # Añadimos a to_merge la línea limpia

@@ -73,9 +73,6 @@ def main():
         # se genera una copia del test.cupt original llamada golden.cupt
         updater.update(sys.argv[1]+"test.blind.cupt", merged_predictions)
 
-if __name__ == "__main__":
-    main()
-
 def testPredictedNumTokens(test_blind_path, predictions_folder):
     files = []
     counter = 0
@@ -98,6 +95,7 @@ def testPredictedNumTokens(test_blind_path, predictions_folder):
         print("######################################################################## <--")
         print("Sentences with distinct number of tokens in test and predictions: "+ str(counter))
         print("######################################################################## <--")
-                
-    
 
+
+if __name__ == "__main__":
+    main()
